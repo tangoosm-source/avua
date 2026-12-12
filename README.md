@@ -1,5 +1,5 @@
 # avua
-
+[![Release to PyPI](https://github.com/tangoosm-source/avua/actions/workflows/release.yml/badge.svg)](https://github.com/tangoosm-source/avua/actions/workflows/release.yml)
 [![PyPI version](https://img.shields.io/pypi/v/avua.svg)](https://pypi.org/project/avua/)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/avua.svg)](https://pypi.org/project/avua/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
