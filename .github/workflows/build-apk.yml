@@ -18,11 +18,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # BULUTTA OTOMATİK WRAPPER OLUŞTURMA
-      - name: Generate Gradle Wrapper
-        working-directory: ./android-app
-        run: gradle wrapper --gradle-version 8.2
-
+      # ARTIK WRAPPER OLUŞTURMUYORUZ, HAZIR OLANI KULLANIYORUZ
       - name: Grant execute permission for gradlew
         working-directory: ./android-app
         run: chmod +x gradlew
