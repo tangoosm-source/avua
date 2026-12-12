@@ -20,28 +20,32 @@ jobs:
 
       - name: Build Box64 for Android
         run: |
-          # 1. Bağımlılıkları kur (7z ve wget)
-          sudo apt-get update && sudo apt-get install -y p7zip-full wget
+          # 1. Bağımlılıkları kur (wget, ar, tar zaten mevcut)
+          sudo apt-get update && sudo apt-get install -y wget
 
-          # 2. Termux deposundan gerekli kütüphaneleri indir ve çıkar
-          wget https://packages.termux.dev/apt/termux-main/pool/main/liba/libandroid-sysv-semaphore/libandroid-sysv-semaphore_0.1-1_aarch64.deb
-          wget https://packages.termux.dev/apt/termux-main/pool/main/liba/libandroid-spawn/libandroid-spawn_0.1-1_aarch64.deb
+          # 2. Termux deposundan güncel .deb paketlerini indir
+          wget -q https://packages-cf.termux.dev/apt/termux-main/pool/main/liba/libandroid-spawn/libandroid-spawn_0.3_aarch64.deb
+          wget -q https://packages-cf.termux.dev/apt/termux-main/pool/main/liba/libandroid-sysv-semaphore/libandroid-sysv-semaphore_0.1-1_aarch64.deb
           
-          7z x libandroid-sysv-semaphore_0.1-1_aarch64.deb
-          7z x libandroid-spawn_0.1-1_aarch64.deb
-          
+          # 3. .deb paketlerini ar ve tar ile çıkar
+          mkdir -p libs
+          cd libs
+          ar x ../libandroid-spawn_0.3_aarch64.deb
           tar -xf data.tar.xz
+          ar x ../libandroid-sysv-semaphore_0.1-1_aarch64.deb
+          tar -xf data.tar.xz
+          cd ..
           
-          # 3. Kütüphaneleri sistem kütüphane dizinine kopyala
-          sudo cp -rf data/data/com.termux/files/usr/lib/* /usr/lib/
+          # 4. Kütüphaneleri sistem kütüphane dizinine kopyala
+          sudo cp -rf libs/data/data/com.termux/files/usr/lib/* /usr/lib/
           sudo ldconfig
 
-          # 4. Android NDK indir
+          # 5. Android NDK indir
           wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
           export ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r25c
           
-          # 5. Box64 kaynak kodunu indir ve derle
+          # 6. Box64 kaynak kodunu indir ve derle
           git clone https://github.com/ptitSeb/box64.git
           cd box64
           mkdir build && cd build
@@ -55,7 +59,7 @@ jobs:
             -DCMAKE_LIBRARY_PATH=/usr/lib
           make -j$(nproc)
           
-          # 6. Derlenen Box64'ü Android projesinin assets klasörüne kopyala
+          # 7. Derlenen Box64'ü Android projesinin assets klasörüne kopyala
           mkdir -p $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           cp box64 $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           
