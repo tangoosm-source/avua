@@ -20,7 +20,7 @@ jobs:
 
       - name: Build Box64 for Android
         run: |
-          sudo apt-get update && sudo apt-get install -y wget
+          sudo apt-get update && sudo apt-get install -y wget unzip
 
           # 1. Termux .deb paketlerini indir
           wget -q https://packages-cf.termux.dev/apt/termux-main/pool/main/liba/libandroid-spawn/libandroid-spawn_0.3_aarch64.deb
@@ -33,26 +33,30 @@ jobs:
           ar x ../libandroid-sysv-semaphore_0.1-1_aarch64.deb && tar -xf data.tar.xz
           cd ..
 
+          # 3. İzinleri düzelt
           chmod 644 libs/data/data/com.termux/files/usr/lib/*.so
+
+          # 4. Kütüphaneleri /usr/lib'e kopyala
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so /usr/lib/
           sudo chmod 644 /usr/lib/libandroid-*.so
           sudo ldconfig
 
-          # 3. Android NDK indir
+          # 5. Android NDK indir
           wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
           export ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r25c
 
+          # NDK sysroot yolunu bul ve kütüphaneleri oraya da kopyala
           NDK_SYSROOT_LIB=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so "$NDK_SYSROOT_LIB/"
           sudo chmod 644 "$NDK_SYSROOT_LIB"/libandroid-*.so
 
-          # 4. Box64 kaynak kodunu indir
+          # 6. Box64 kaynak kodunu indir
           git clone https://github.com/ptitSeb/box64.git
           cd box64
           mkdir build && cd build
 
-          # 5. Dinamik libc ve sembol ön ekleri ile derle
+          # 7. Dinamik libc ve linker toleransı ile derle (ÖN EKLER KALDIRILDI)
           cmake .. \
             -DANDROID=1 \
             -DTERMUX=1 \
@@ -61,12 +65,11 @@ jobs:
             -DANDROID_PLATFORM=android-28 \
             -DANDROID_STL=c++_shared \
             -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB -Wl,-Bdynamic -Wl,--allow-multiple-definition" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB -Wl,-Bdynamic -Wl,--allow-multiple-definition" \
-            -DCMAKE_C_FLAGS="-Doptind=box64_optind -Dmmap=box64_mmap -Dmmap64=box64_mmap64 -Dmunmap=box64_munmap"
+            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB -Wl,-Bdynamic -Wl,--allow-multiple-definition"
           
           make -j$(nproc)
 
-          # 6. Box64'ü assets'e kopyala ve doğrula
+          # 8. Box64'ü assets'e kopyala ve doğrula
           mkdir -p $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           cp box64 $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           ls -la $GITHUB_WORKSPACE/android-app/app/src/main/assets/ | grep box64
