@@ -20,10 +20,28 @@ jobs:
 
       - name: Build Box64 for Android
         run: |
+          # 1. Bağımlılıkları kur (7z ve wget)
+          sudo apt-get update && sudo apt-get install -y p7zip-full wget
+
+          # 2. Termux deposundan gerekli kütüphaneleri indir ve çıkar
+          wget https://packages.termux.dev/apt/termux-main/pool/main/liba/libandroid-sysv-semaphore/libandroid-sysv-semaphore_0.1-1_aarch64.deb
+          wget https://packages.termux.dev/apt/termux-main/pool/main/liba/libandroid-spawn/libandroid-spawn_0.1-1_aarch64.deb
+          
+          7z x libandroid-sysv-semaphore_0.1-1_aarch64.deb
+          7z x libandroid-spawn_0.1-1_aarch64.deb
+          
+          tar -xf data.tar.xz
+          
+          # 3. Kütüphaneleri sistem kütüphane dizinine kopyala
+          sudo cp -rf data/data/com.termux/files/usr/lib/* /usr/lib/
+          sudo ldconfig
+
+          # 4. Android NDK indir
           wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
           export ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r25c
           
+          # 5. Box64 kaynak kodunu indir ve derle
           git clone https://github.com/ptitSeb/box64.git
           cd box64
           mkdir build && cd build
@@ -33,11 +51,15 @@ jobs:
             -DTERMUX=1 \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-28
+            -DANDROID_PLATFORM=android-28 \
+            -DCMAKE_LIBRARY_PATH=/usr/lib
           make -j$(nproc)
           
+          # 6. Derlenen Box64'ü Android projesinin assets klasörüne kopyala
           mkdir -p $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           cp box64 $GITHUB_WORKSPACE/android-app/app/src/main/assets/
+          
+          echo "Kopyalama sonrası klasör içeriği:"
           ls -la $GITHUB_WORKSPACE/android-app/app/src/main/assets/ | grep box64
 
       - name: Grant execute permission for gradlew
