@@ -33,40 +33,40 @@ jobs:
           ar x ../libandroid-sysv-semaphore_0.1-1_aarch64.deb && tar -xf data.tar.xz
           cd ..
 
-          # 3. İZİNLERİ DÜZELT (Kopyalamadan önce herkesin okuyabileceği hale getir)
           chmod 644 libs/data/data/com.termux/files/usr/lib/*.so
-
-          # 4. Kütüphaneleri /usr/lib'e kopyala
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so /usr/lib/
           sudo chmod 644 /usr/lib/libandroid-*.so
           sudo ldconfig
 
-          # 5. Android NDK indir
+          # 3. Android NDK indir
           wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
           export ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r25c
 
-          # NDK sysroot yolunu bul ve kütüphaneleri oraya da kopyala
           NDK_SYSROOT_LIB=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so "$NDK_SYSROOT_LIB/"
           sudo chmod 644 "$NDK_SYSROOT_LIB"/libandroid-*.so
 
-          # 6. Box64 kaynak kodunu indir ve derle
+          # 4. Box64 kaynak kodunu indir
           git clone https://github.com/ptitSeb/box64.git
           cd box64
           mkdir build && cd build
 
+          # 5. Dinamik libc ve sembol ön ekleri ile derle
           cmake .. \
             -DANDROID=1 \
             -DTERMUX=1 \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28 \
-            -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB"
+            -DANDROID_STL=c++_shared \
+            -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB -Wl,-Bdynamic -Wl,--allow-multiple-definition" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB -Wl,-Bdynamic -Wl,--allow-multiple-definition" \
+            -DCMAKE_C_FLAGS="-Doptind=box64_optind -Dmmap=box64_mmap -Dmmap64=box64_mmap64 -Dmunmap=box64_munmap"
+          
           make -j$(nproc)
 
-          # 7. Box64'ü assets'e kopyala ve doğrula
+          # 6. Box64'ü assets'e kopyala ve doğrula
           mkdir -p $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           cp box64 $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           ls -la $GITHUB_WORKSPACE/android-app/app/src/main/assets/ | grep box64
