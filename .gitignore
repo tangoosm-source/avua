@@ -8,7 +8,6 @@ dist/
 *.tar.gz
 
 # Runtime binaries (PyPI'da yayınlanıyor)
-avua/runtime/
 avua/dlls/*.dll
 
 # .deb paketleri

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avua"
-version = "0.3.1"
+version = "0.4.1"
 description = "Self-contained .NET 8 runtime + Windows source-package runner + .deb packager for Termux"
 readme = "README.md"
 requires-python = ">=3.10"

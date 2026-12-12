@@ -1,28 +1,40 @@
+import re
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 TARGET_RID = "linux-bionic-arm64"
 
 def _ensure_dotnet():
     if shutil.which("dotnet") is None:
-        raise RuntimeError(
-            "dotnet SDK bulunamadi. Kurmak icin: pkg install dotnet-sdk-8.0"
-        )
+        raise RuntimeError("dotnet SDK yok. pkg install dotnet-sdk-8.0")
+
+def find_best_csproj(root: Path) -> Path | None:
+    """Once <root>.csproj, sonra Exe, sonra ilk csproj."""
+    csprojs = list(root.glob("*.csproj")) or list(root.rglob("*.csproj"))
+    if not csprojs:
+        return None
+    for c in csprojs:
+        if c.stem.lower() == root.name.lower():
+            return c
+    for c in csprojs:
+        try:
+            t = c.read_text(errors="ignore")
+        except Exception:
+            continue
+        if re.search(r"<OutputType>\s*Exe\s*</OutputType>", t, re.IGNORECASE):
+            return c
+    return csprojs[0]
 
 def build_dotnet_project(src_dir: Path, out_dir: Path) -> Path:
     _ensure_dotnet()
     src_dir = Path(src_dir).resolve()
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    csprojs = list(src_dir.glob("*.csproj")) or list(src_dir.rglob("*.csproj"))
-    if not csprojs:
+    csproj = find_best_csproj(src_dir)
+    if csproj is None:
         raise RuntimeError(f"csproj bulunamadi: {src_dir}")
-    csproj = csprojs[0]
-
-    print(f"[avua] dotnet publish -> {TARGET_RID}")
+    print(f"[avua] dotnet publish -> {TARGET_RID} ({csproj.name})")
     subprocess.run(
         [
             "dotnet", "publish", str(csproj),
@@ -41,7 +53,6 @@ def build_single_cs(cs_file: Path, out_dir: Path) -> Path:
     cs_file = Path(cs_file).resolve()
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-
     proj = out_dir / "_avua_single"
     proj.mkdir(exist_ok=True)
     (proj / "Single.csproj").write_text(
