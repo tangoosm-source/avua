@@ -18,13 +18,19 @@ object RuntimeManager {
     private fun copyAssets(context: Context, path: String, dest: File) {
         val assets = context.assets.list(path) ?: return
         if (assets.isEmpty()) {
+            // Dosya
             val file = File(dest, path.substringAfterLast('/'))
             context.assets.open(path).use { input ->
                 FileOutputStream(file).use { output -> input.copyTo(output) }
             }
         } else {
+            // Klasör
             for (asset in assets) {
-                copyAssets(context, "$path/$asset", dest)
+                val newDest = File(dest, asset)
+                if (context.assets.list("$path/$asset")?.isNotEmpty() == true) {
+                    newDest.mkdirs()
+                }
+                copyAssets(context, "$path/$asset", newDest)
             }
         }
     }
@@ -32,8 +38,11 @@ object RuntimeManager {
     private fun makeExecutable(dir: File) {
         dir.listFiles()?.forEach { f ->
             if (f.isDirectory) makeExecutable(f)
-            else if (f.name.endsWith(".so") || !f.name.contains(".")) {
-                f.setExecutable(true)
+            else {
+                // Tüm .so ve uzantısız (apphost, dotnet) dosyaları çalıştırılabilir yap
+                if (f.name.endsWith(".so") || !f.name.contains(".")) {
+                    f.setExecutable(true)
+                }
             }
         }
     }
