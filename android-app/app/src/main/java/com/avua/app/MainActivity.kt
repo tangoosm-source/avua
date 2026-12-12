@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AvuaApp() {
     val context = LocalContext.current
-    var selectedFolder by remember { mutableStateOf<Uri?>(null) }
+    val scope = rememberCoroutineScope()
     var files by remember { mutableStateOf<List<DetectedFile>>(emptyList()) }
     var isAnalyzing by remember { mutableStateOf(false) }
 
@@ -47,10 +47,8 @@ fun AvuaApp() {
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
         uri?.let {
-            selectedFolder = it
             isAnalyzing = true
-            // Analizi arka planda yap
-            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+            scope.launch(Dispatchers.IO) {
                 val result = FolderAnalyzer.analyze(context, it)
                 withContext(Dispatchers.Main) {
                     files = result
@@ -114,19 +112,6 @@ fun AvuaApp() {
                         }
                     }
                 }
-            }
-        }
-
-        if (files.isNotEmpty()) {
-            Button(
-                onClick = { 
-                    // TODO: RuntimeManager ile .NET çalıştırma mantığı eklenecek
-                    // ProcessBuilder kullanılacak
-                },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
-            ) {
-                Text("🚀 Seçilen Projeyi Başlat", fontSize = 16.sp)
             }
         }
     }

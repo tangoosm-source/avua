@@ -18,13 +18,11 @@ object RuntimeManager {
     private fun copyAssets(context: Context, path: String, dest: File) {
         val assets = context.assets.list(path) ?: return
         if (assets.isEmpty()) {
-            // Dosya (klasör değil)
             val file = File(dest, path.substringAfterLast('/'))
             context.assets.open(path).use { input ->
                 FileOutputStream(file).use { output -> input.copyTo(output) }
             }
         } else {
-            // Klasör
             for (asset in assets) {
                 copyAssets(context, "$path/$asset", dest)
             }

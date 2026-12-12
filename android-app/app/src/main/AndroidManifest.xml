@@ -7,10 +7,10 @@
 
     <application
         android:allowBackup="true"
-        android:label="@string/app_name"
+        android:label="Avua Mobile"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:extractNativeLibs="true"> <!-- .so dosyalarının çıkarılması için KRİTİK -->
+        android:theme="@style/Theme.Avua"
+        android:extractNativeLibs="true">
         
         <activity
             android:name=".MainActivity"

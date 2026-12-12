@@ -3,7 +3,6 @@ package com.avua.app
 import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
-import java.io.File
 
 data class DetectedFile(
     val name: String,
