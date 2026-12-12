@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avua"
+version = "0.3.1"
+description = "Self-contained .NET 8 runtime + Windows source-package runner + .deb packager for Termux"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "avua"}]
+dependencies = [
+    "pythonnet>=3.0.3",
+    "clr-loader>=0.2.6",
+]
+
+[project.urls]
+Homepage = "https://pypi.org/project/avua/"
+Source = "https://pypi.org/project/avua/"
+
+[project.scripts]
+avua = "avua.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["avua*"]
+
+[tool.setuptools.package-data]
+avua = [
+    "runtime/*",
+    "runtime/**/*",
+    "dlls/*",
+    "dlls/**/*",
+]

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.whl
+*.tar.gz
+
+# Runtime binaries (PyPI'da yayınlanıyor)
+avua/runtime/
+avua/dlls/*.dll
+
+# .deb paketleri
+*.deb
+
+# .NET derleme çıktıları
+bin/
+obj/
+.avua/
+
+# Termux/OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+test_avua/
