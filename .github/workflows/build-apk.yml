@@ -21,6 +21,10 @@ jobs:
       - name: Grant execute permission for gradlew
         working-directory: ./android-app
         run: chmod +x gradlew
+        
+        - name: Create local.properties
+         working-directory: ./android-app
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Build with Gradle
         working-directory: ./android-app
