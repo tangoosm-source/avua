@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y wget
 
-          # 1. Termux .deb paketlerini indir (doğru URL'ler)
+          # 1. Termux .deb paketlerini indir
           wget -q https://packages-cf.termux.dev/apt/termux-main/pool/main/liba/libandroid-spawn/libandroid-spawn_0.3_aarch64.deb
           wget -q https://packages-cf.termux.dev/apt/termux-main/pool/main/liba/libandroid-sysv-semaphore/libandroid-sysv-semaphore_0.1-1_aarch64.deb
 
@@ -33,20 +33,25 @@ jobs:
           ar x ../libandroid-sysv-semaphore_0.1-1_aarch64.deb && tar -xf data.tar.xz
           cd ..
 
-          # 3. Kütüphaneleri hem /usr/lib'e hem NDK sysroot'a kopyala
+          # 3. İZİNLERİ DÜZELT (Kopyalamadan önce herkesin okuyabileceği hale getir)
+          chmod 644 libs/data/data/com.termux/files/usr/lib/*.so
+
+          # 4. Kütüphaneleri /usr/lib'e kopyala
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so /usr/lib/
+          sudo chmod 644 /usr/lib/libandroid-*.so
           sudo ldconfig
 
-          # 4. Android NDK indir
+          # 5. Android NDK indir
           wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
           unzip -q android-ndk-r25c-linux.zip
           export ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r25c
 
-          # NDK sysroot yolunu bul (r25c için tipik yol)
+          # NDK sysroot yolunu bul ve kütüphaneleri oraya da kopyala
           NDK_SYSROOT_LIB=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android
           sudo cp -rf libs/data/data/com.termux/files/usr/lib/*.so "$NDK_SYSROOT_LIB/"
+          sudo chmod 644 "$NDK_SYSROOT_LIB"/libandroid-*.so
 
-          # 5. Box64 kaynak kodunu indir ve derle
+          # 6. Box64 kaynak kodunu indir ve derle
           git clone https://github.com/ptitSeb/box64.git
           cd box64
           mkdir build && cd build
@@ -61,7 +66,7 @@ jobs:
             -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib -L$NDK_SYSROOT_LIB"
           make -j$(nproc)
 
-          # 6. Box64'ü assets'e kopyala ve doğrula
+          # 7. Box64'ü assets'e kopyala ve doğrula
           mkdir -p $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           cp box64 $GITHUB_WORKSPACE/android-app/app/src/main/assets/
           ls -la $GITHUB_WORKSPACE/android-app/app/src/main/assets/ | grep box64
