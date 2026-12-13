@@ -83,7 +83,6 @@ fun AvuaApp() {
                     tempDir.mkdirs()
                     val rootDoc = DocumentFile.fromTreeUri(context, it)
                     if (rootDoc != null) copyDocumentFileToDisk(context, rootDoc, tempDir)
-                    
                     val hash = ProjectHasher.generateProjectId(tempDir)
                     tempDir.deleteRecursively()
 
@@ -137,9 +136,9 @@ fun AvuaApp() {
 
             if (sourceDirToRun != null) {
                 executeProject(context, sourceDirToRun, { activeProcess = it }, { line -> 
-                    withContext(Dispatchers.Main) { outputLog += "$line\n" }
+                    scope.launch(Dispatchers.Main) { outputLog += "$line\n" }
                 }, {
-                    withContext(Dispatchers.Main) { isRunning = false; activeProcess = null; outputLog += "\nTamamlandı." }
+                    scope.launch(Dispatchers.Main) { isRunning = false; activeProcess = null; outputLog += "\nTamamlandı." }
                 })
             }
         }
@@ -220,7 +219,6 @@ fun AvuaApp() {
                     OutlinedTextField(value = newProjName, onValueChange = { newProjName = it }, label = { Text("Proje Adı") }, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(12.dp))
                     Text("Şablon:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    
                     listOf(
                         "dotnet-console" to ".NET Konsol",
                         "python" to "Python",
@@ -257,8 +255,8 @@ fun AvuaApp() {
 fun executeProject(
     context: Context, sourceDir: File, 
     onProcessStarted: (Process) -> Unit,
-    onOutput: suspend (String) -> Unit,
-    onFinish: suspend () -> Unit
+    onOutput: (String) -> Unit,
+    onFinish: () -> Unit
 ) {
     try {
         val runtimeDir = RuntimeManager.prepareRuntime(context)
@@ -271,8 +269,6 @@ fun executeProject(
         val pluginFile = workDir.walk().firstOrNull { it.name == "avua-plugin.json" }
         val box64 = File(runtimeDir, "box64")
         val dotnet = File(runtimeDir, "dotnet")
-        
-        // Gömülü Toolchain (Clang) yolları
         val toolchainDir = File(runtimeDir, "toolchain")
         val clangBin = File(toolchainDir, "bin/clang")
         val clangLib = File(toolchainDir, "lib")
@@ -315,7 +311,6 @@ fun executeProject(
                 "assembly" -> {
                     val outBin = File(workDir, "program_bin")
                     onOutput("Assembly derleniyor (gömülü clang)...")
-                    // Gömülü clang'i kullan
                     val compilePb = ProcessBuilder(clangBin.absolutePath, targetFile.absolutePath, "-o", outBin.absolutePath)
                     compilePb.directory(workDir)
                     val env = compilePb.environment()
