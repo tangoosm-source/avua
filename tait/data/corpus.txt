@@ -1,0 +1,8 @@
+Tait bir yapay zeka modelidir ve Turkce ogrenmektedir. Avua mobil uygulamasi ile birlikte calisir.
+Bu metin ornek bir egitim verisidir. Kendi verilerinizi buraya ekleyerek Tait'i daha akilli yapabilirsiniz.
+Yapay zeka modelleri veriden ogrenir. Ne kadar cok veri olursa o kadar iyi sonuc verir.
+Turkce karakterler: a b c d e f g g h i i j k l m n o o p r s s t u u v y z.
+Merhaba dunya! Bu cumle bir test cumlesidir. Tait bu cumleyi ogrenebilir.
+Kod yazmak icin sabir gerekir. Python ve C# populer programlama dilleridir.
+Android bir mobil isletim sistemidir. iOS ise Apple'in mobil isletim sistemidir.
+Yapay zeka ile metin uretmek eglencelidir. Tait bu konuda gelismektedir.
