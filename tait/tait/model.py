@@ -50,8 +50,10 @@ class Block(nn.Module):
         x = x + self.mlp(self.ln_2(x))
         return x
 
+# 5 MİLYON PARAMETRELİK "MEDIUM" BOYUTU EKLENDİ
 PRESETS = {
     "small":  {"n_embd": 96,  "n_head": 4, "n_layer": 3,  "block_size": 96,  "ffn_dim": 192},
+    "medium": {"n_embd": 192, "n_head": 6, "n_layer": 6,  "block_size": 128, "ffn_dim": 768},
     "large":  {"n_embd": 384, "n_head": 6, "n_layer": 14, "block_size": 256, "ffn_dim": 1536},
 }
 
