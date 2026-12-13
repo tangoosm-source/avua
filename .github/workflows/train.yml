@@ -1,0 +1,54 @@
+name: Train Tait 5M
+
+on:
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Eğer eğitim yarıda kalırsa, tekrar çalıştırıldığında kaldığı yerden devam etsin diye cache
+      - name: Cache Checkpoints
+        uses: actions/cache@v4
+        with:
+          path: checkpoints
+          key: tait-medium-checkpoints-v1
+
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy datasets
+
+      - name: Download Data & Train
+        env:
+          TAIT_PRESET: medium
+          TAIT_EPOCHS: 10
+        run: |
+          python -c "
+          from datasets import load_dataset
+          print('Veri indiriliyor...')
+          dataset = load_dataset('wikimedia/wikipedia', '20231101.tr', split='train')
+          text = '\n'.join(dataset['text'][:2000])
+          open('tait/data/corpus.txt', 'w', encoding='utf-8').write(text)
+          print(f'Veri hazır: {len(text)} karakter.')
+          "
+          cd tait
+          python -m tait.train
+          python -m tait.export checkpoints
+
+      - name: Upload Trained Model
+        uses: actions/upload-artifact@v4
+        with:
+          name: tait-medium-model
+          path: |
+            tait/checkpoints/config.json
+            tait/checkpoints/vocab.json
+            tait/checkpoints/tait_weights.npz
