@@ -47,8 +47,8 @@ object RuntimeManager {
         dir.listFiles()?.forEach { f ->
             if (f.isDirectory) makeExecutable(f)
             else {
-                // Box64, .so kütüphaneleri ve uzantısız (.NET host) dosyaları çalıştırılabilir yap
-                if (f.name.endsWith(".so") || !f.name.contains(".")) {
+                // Box64, .so kütüphaneleri, clang, ld ve uzantısız dosyaları çalıştırılabilir yap
+                if (f.name.endsWith(".so") || !f.name.contains(".") || f.name == "clang" || f.name == "ld") {
                     f.setExecutable(true)
                 }
             }
